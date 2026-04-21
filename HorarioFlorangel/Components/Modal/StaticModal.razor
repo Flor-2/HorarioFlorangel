@@ -1,0 +1,68 @@
+﻿<button type="button" class="@btn_class" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+    @btn_content
+</button>
+
+<!-- Modal -->
+<div class="modal fade @modal_size" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="staticBackdropLabel">@modal_title</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @ChildContent
+            </div>
+        </div>
+    </div>
+</div>
+
+@* 
+<div class="modal-footer">
+    <button type="button" class="@modal_class_btn_secundario" data-bs-dismiss="modal">@modal_content_btn_secundario</button>
+    <button type="button" class="@modal_class_btn_principal">@modal_content_btn_principal</button>
+</div> *@
+
+@code {
+    // RENDER
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+
+    // Buttom --- MODAL
+    [Parameter]
+    public string btn_content { get; set; } = "Boton Modal";
+
+    [Parameter]
+    public string btn_class { get; set; } = "btn btn-primary";
+
+    // MODAL
+    [Parameter]
+    public string modal_title { get; set; } = "Titulo Modal";
+
+    [Parameter]
+    public string modal_size { get; set; } = string.Empty;
+
+    // // MODAL --- BTN PRINCIPAL
+    // [Parameter]
+    // public string modal_content_btn_principal { get; set; } = "Principal";
+
+    // [Parameter]
+    // public string modal_type_btn_primary { get; set; } = "buttom";
+
+    // [Parameter]
+    // public string modal_class_btn_primary { get; set; } = "btn btn-primary";
+
+    // // MODAL --- BTN SECUNDARIO
+    // [Parameter]
+    // public string modal_content_btn_secondary { get; set; } = "Secundario";
+
+    // [Parameter]
+    // public string modal_class_btn_secondary { get; set; } = "btn btn-secondary";
+
+    // // EVENTSCALLBACKS
+    // [Parameter]
+    // public EventCallback<string> SendObj { get; set; }
+
+    
+}

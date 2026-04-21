@@ -1,0 +1,268 @@
+﻿@page "/Horario"
+@inject IHttpClientFactory _http
+
+@* Consulta *@
+<div>
+    <EditForm Model="_horarioConsulta" class="d-flex flex-row gap-2 align-items-center">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <div class="mb-3">
+            <label for="exampleFormControlInput1" class="form-label">Periodo</label>
+            <InputNumber class="form-control" id="exampleFormControlInput1" @bind-Value=@_horarioConsulta.Periodo></InputNumber>
+        </div>
+        <div class="mb-3">
+            <label for="exampleFormControlInput1" class="form-label">Año</label>
+            <InputNumber TValue="long" class="form-control" id="exampleFormControlInput1" @bind-Value=@_horarioConsulta.Año></InputNumber>
+        </div>
+        <div class="mb-3">
+            <label for="exampleFormControlInput1" class="form-label">Id Nivel Educacion</label>
+            <InputNumber TValue="long" class="form-control" id="exampleFormControlInput1" @bind-Value=@_horarioConsulta.IdNivelEducativo></InputNumber>
+        </div>
+        <div class="mb-3">
+            <label for="exampleFormControlInput1" class="form-label">Id Docente</label>
+            <InputNumber TValue="long" class="form-control" id="exampleFormControlInput1" @bind-Value=@_horarioConsulta.IdDocente></InputNumber>
+        </div>
+        <div>
+            <button type="button" class="btn btn-primary" @onclick=@(()=>Consulta())>Enviar</button>
+        </div>
+    </EditForm>
+</div>
+
+<div class="container">
+    <div class="timetable-img text-center">
+        <img src="img/content/timetable.png" alt="">
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered text-center">
+            <thead>
+                <tr class="bg-light-gray">
+                    <th class="text-uppercase">
+                        Horario
+                    </th>
+                    <th class="text-uppercase">Lunes</th>
+                    <th class="text-uppercase">Martes</th>
+                    <th class="text-uppercase">Miercoles</th>
+                    <th class="text-uppercase">Jueves</th>
+                    <th class="text-uppercase">Viernes</th>
+                    <th class="text-uppercase">Sabado</th>
+                    <th class="text-uppercase">Domingo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (TimeOnly time = _timeStarted; time < _timeEnd; time = time.AddMinutes(45))
+                {
+                    <tr>
+                        @* Hora *@
+                        <td class="align-middle">
+                            @time.ToString("hh:mm tt")
+                        </td>
+
+                        @for (int i = 0; i < 7; i++)
+                        {
+                            @if (_listHorario.Where(h=>h.IdDiaSemanales.Equals(i) && time.IsBetween(h.HoraInicio,h.HoraFin)).FirstOrDefault() != null)
+                            {
+                                <td>
+                                    <span class="bg-sky padding-5px-tb padding-15px-lr border-radius-5 margin-10px-bottom text-white font-size16 xs-font-size13">Dance</span>
+                                    <div class="margin-10px-top font-size14">9:00-10:00</div>
+                                    <div class="font-size13 text-light-gray">Ivana Wong</div>
+                                </td>
+                            }
+                            else
+                            {
+                                <td class="bg-light-gray">
+                                    Libre
+                                </td>
+                            }
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<div class="container-xl">
+    <div class="table-responsive">
+        <div class="table-wrapper">
+            <div class="table-title">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <h2>Administrador De <b>Horarios</b></h2>
+                    </div>
+                    <div class="col-sm-6">
+                        @* Boton Añadir *@
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createmodal" @onclick="@(() => { _horario = new Models.Horario(); created = true; })">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-fill-add" viewBox="0 0 16 16">
+                                <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m.5-5v1h1a.5.5 0 0 1 0 1h-1v1a.5.5 0 0 1-1 0v-1h-1a.5.5 0 0 1 0-1h1v-1a.5.5 0 0 1 1 0m-2-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                                <path d="M2 13c0 1 1 1 1 1h5.256A4.5 4.5 0 0 1 8 12.5a4.5 4.5 0 0 1 1.544-3.393Q8.844 9.002 8 9c-5 0-6 3-6 4" />
+                            </svg>
+                            <span>Nuevo</span>
+                        </button>
+
+
+                        @* Boton Borrar *@
+                        @*                         <button href="#deleteEmployeeModal" class="btn btn-danger" data-toggle="modal">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
+                                <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
+                            </svg>
+                            <span>Borrar Todos</span>
+                        </button> *@
+                    </div>
+                </div>
+            </div>
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>
+                            <span class="custom-checkbox">
+                                <input type="checkbox" id="selectAll">
+                                <label for="selectAll"></label>
+                            </span>
+                        </th>
+                        <th>#</th>
+                        <th>Periodo</th>
+                        <th>Año</th>
+                        <th>Asignatura</th>
+                        <th>Docente</th>
+                        <th>Hora Inicio</th>
+                        <th>Hora Fin</th>
+                        <th>Opciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (_listHorario != null)
+                    {
+
+                        @foreach (var E in _listHorario)
+                        {
+
+                            <tr>
+                                <td>
+                                    <span class="custom-checkbox">
+                                        <input type="checkbox" id="checkbox1" name="options[]" value="1">
+                                        <label for="checkbox1"></label>
+                                    </span>
+                                </td>
+                                <td>@E.Id</td>
+                                <td>@E.Periodo</td>
+                                <td>@E.Año</td>
+                                <td>@E.IdAsignatura</td>
+                                <td>@E.IdDocente</td>
+                                <td>@E.HoraInicio.ToString("hh:mm tt")</td>
+                                <td>@E.HoraFin.ToString("hh:mm tt")</td>
+                                <td class="d-flex flex-row flex-nowrap gap-2">
+
+                                    @* Boton Editar *@
+                                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createmodal" @onclick="@(() => { GetById(E.Id); created = false; })">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
+                                            <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z" />
+                                            <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" />
+                                        </svg>
+                                    </button>
+
+                                    @* BOTON ELIMINAR *@
+                                    <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" @onclick="@(() => { GetById(E.Id); })">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
+                                            <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
+                                        </svg>
+                                    </button>
+
+                                </td>
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+            </table>
+            <div class="clearfix">
+                <div class="hint-text">Showing <b>5</b> out of <b>25</b> entries</div>
+                <ul class="pagination">
+                    <li class="page-item disabled"><a href="#">Previous</a></li>
+                    <li class="page-item"><a href="#" class="page-link">1</a></li>
+                    <li class="page-item"><a href="#" class="page-link">2</a></li>
+                    <li class="page-item active"><a href="#" class="page-link">3</a></li>
+                    <li class="page-item"><a href="#" class="page-link">4</a></li>
+                    <li class="page-item"><a href="#" class="page-link">5</a></li>
+                    <li class="page-item"><a href="#" class="page-link">Next</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Modal -->
+<div class="modal fade" id="createmodal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="staticBackdropLabel">Creacion</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <EditForm Model="_horario" OnValidSubmit="Send">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Periodo</label>
+                        <InputNumber TValue="long" class="form-control" id="exampleFormControlInput1" @bind-Value=@_horario.Periodo></InputNumber>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Año</label>
+                        <InputNumber TValue="long" class="form-control" id="exampleFormControlInput1" @bind-Value=@_horario.Año></InputNumber>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Hora Inicio</label>
+                        <input type="time" class="form-control" id="exampleFormControlInput1" @bind=@_horario.HoraInicio></input>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Hora Fin</label>
+                        <input type="time" class="form-control" id="exampleFormControlInput1" @bind=@_horario.HoraFin></input>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Dia Semana</label>
+                        <InputNumber TValue="long" class="form-control" id="exampleFormControlInput1" @bind-Value=@_horario.IdDiaSemanales></InputNumber>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">Creditos</label>
+                        <InputNumber TValue="long" class="form-control" id="exampleFormControlInput1" @bind-Value=@_horario.IdAsignatura></InputNumber>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">ID DOCENTE</label>
+                        <InputNumber TValue="long" class="form-control" id="exampleFormControlInput1" @bind-Value=@_horario.IdDocente></InputNumber>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">ID GRUPO</label>
+                        <InputNumber TValue="long" class="form-control" id="exampleFormControlInput1" @bind-Value=@_horario.IdGrupo></InputNumber>
+                    </div>
+                    <div class="mb-3">
+                        <label for="exampleFormControlInput1" class="form-label">ID AULA</label>
+                        <InputNumber TValue="long" class="form-control" id="exampleFormControlInput1" @bind-Value=@_horario.IdAula></InputNumber>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-primary">Enviar</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal DELETE-->
+<div class="modal fade" id="deleteModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="staticBackdropLabel">Creacion</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Estas seguro de querer eliminar la asignatura con el ID = @_horario.Id?</p>
+            </div>
+            <div>
+                <button type="submit" class="btn btn-danger" @onclick=@(() => { Delete(_horario); })>Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
